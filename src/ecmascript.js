@@ -2348,6 +2348,9 @@ export const CONSTRUCTIBLE_BUILTINS = [
     {
         name: 'Date',
         isConfirmed: true,
+        differsFromOfficialDocs: true,
+        officialDocsNote:
+            'MDN specifies that new Date(otherDate) copies the full timestamp. In SSJS it loses the milliseconds: a Date holding 1234567890123 ms is copied as 1234567890000 (confirmed on a CloudPage before Core loading and with Core 1.1.5). Copy a date with new Date(d.getTime()), which keeps the milliseconds.',
         // Instance members come from ECMASCRIPT_BUILTINS owner `Date.prototype`.
         // Statics (e.g. Date.UTC) remain in the `declare namespace Date`.
         construct: {

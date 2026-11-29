@@ -186,6 +186,39 @@ test('confirmed modern native absences retain exact owners and derived lookup id
     }
 });
 
+test('Object.hasOwn, URL and URLSearchParams are confirmed unavailable (CloudPage, before Core and Core 1.1.5)', () => {
+    const expected = [
+        ['Object', 'hasOwn', true, knownUnsupportedByStaticName],
+        ['Global', 'URL', false, knownUnsupportedByPrototypeName],
+        ['Global', 'URLSearchParams', false, knownUnsupportedByPrototypeName],
+    ];
+    for (const [owner, member, isStatic, lookup] of expected) {
+        const matches = KNOWN_UNSUPPORTED.filter((entry) => entry.member === member);
+        assert.equal(matches.length, 1, `${owner}.${member}: unique catalog record`);
+        const [entry] = matches;
+        assert.equal(entry.owner, owner);
+        assert.equal(entry.isStatic, isStatic);
+        assert.equal(entry.category, 'unavailable');
+        assert.equal(entry.isConfirmed, true);
+        assert.equal(entry.hasPolyfill, false);
+        assert.equal(lookup.get(member.toLowerCase()), entry);
+        assert.match(entry.suggestion, /before Core loading and with Core 1\.1\.5/);
+        assert.match(entry.suggestion, /No polyfill is bundled/);
+        assert.equal(
+            SSJS_GLOBALS.some((global) => global.name === member),
+            false,
+            `${member}: not a registered supported global`,
+        );
+    }
+});
+
+test('Date constructor documents the millisecond loss of new Date(date)', () => {
+    const date = CONSTRUCTIBLE_BUILTINS.find((builtin) => builtin.name === 'Date');
+    assert.equal(date.differsFromOfficialDocs, true);
+    assert.match(date.officialDocsNote, /new Date\(d\.getTime\(\)\)/);
+    assert.match(date.officialDocsNote, /1234567890000/);
+});
+
 test('structuredClone remains an unavailable global function, not a registered supported global', () => {
     const entry = knownUnsupportedByPrototypeName.get('structuredclone');
     assert.equal(entry.owner, 'Global');
