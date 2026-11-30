@@ -7,14 +7,14 @@ if [[ $SKIP_HOOKS -gt 0 ]]; then
   exit 0
 fi
 
-# ── Regenerate dist files when source data or URL rules change ────────────────
+# ── Regenerate dist files when any source module changes ─────────────────────
 # Paths are relative to this repo root (ssjs-data/).
 STAGED=$(git diff --cached --name-only)
 
 NEEDS_REGEN=false
 for f in $STAGED; do
   case "$f" in
-    src/index.js|src/urls.js)
+    src/*.js)
       NEEDS_REGEN=true
       break
       ;;

@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { buildCatalog, statusText } from '../scripts/lib/build-catalog.mjs';
+import { shortDescription } from '../src/short-description.js';
 
 import {
     SSJS_GLOBALS,
@@ -505,4 +507,18 @@ test('no split raw-data file leaks the module-internal helpers', () => {
     // STANDARD_METHODS and SCRIPT_UTIL_REQUEST_ONLY_PROPERTIES stay internal.
     assert.equal(coreLibraryFile.STANDARD_METHODS, undefined);
     assert.equal(httpWsproxyFile.SCRIPT_UTIL_REQUEST_ONLY_PROPERTIES, undefined);
+});
+
+test('dist/site-index.json matches the catalog (run npm run generate:all if not)', () => {
+    const shipped = JSON.parse(
+        readFileSync(new URL('../dist/site-index.json', import.meta.url), 'utf8'),
+    );
+    assert.deepEqual(
+        shipped.map(({ name, url, description }) => ({ name, url, description })),
+        buildCatalog().map(({ name, url, entry, descriptionSource }) => ({
+            name,
+            url,
+            description: entry ? shortDescription(descriptionSource) : undefined,
+        })),
+    );
 });
